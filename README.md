@@ -14,8 +14,7 @@ This repo is the PyTorch version adapted to run locally on a single GPU. Instead
 
 1. **Create synthetic data / examples of addition equations** (`src/addition_transformer/data.py`)
    - Hard-coded 13-character vocabulary: `0–9`, `' '`, `'+'`, `'='`
-   - Fixed-length sequences (`16` tokens), right-padded with `' '` (which also acts as the stop token)
-   - Loss is masked to only the answer digits + trailing space
+   - Fixed-length sequences & masking: each example is right-padded with `' '` to `17` tokens (longest case `"999 + 999 = 1998 "` = 12 prompt + 4 answer digits + 1 stop space), then shifted by 1 into length-`16` `(x, y)` next-token pairs (`x = full[:-1]`, `y = full[1:]`), with a binary `mask` aligned to `y` so loss is only computed on the answer digits + stop space (ignoring the prompt and trailing pad)
    - `80,000` training pairs and `4,096` strictly disjoint validation pairs across 1-, 2-, and 3-digit numbers
 2. **Build a simple 6-layer transformer** (`src/addition_transformer/model.py`)
 
